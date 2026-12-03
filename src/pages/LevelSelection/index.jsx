@@ -1,34 +1,39 @@
 import React from "react";
 import { levels } from "../../game/levels";
+import { scenery } from "../../game/characters";
+
 export default function LevelSelectionPage({ progress, start, button }) {
   return (
-    <section>
-      <small>ESCOLHA SEU DESTINO</small>
-      <h1>Fases</h1>
+    <section className="selection">
+      <h1>Escolha sua aventura!</h1>
       <div className="cards">
-        {levels.map((l, i) => (
-          <article key={l.name} className="panel">
-            <small>{l.tag}</small>
-            <div className={"levelart l" + i}>▥ ▥ ▥</div>
-            <h2>{l.name}</h2>
-            <p>
-              {
-                [
-                  "Aprenda a saltar e explorar.",
-                  "Supere plataformas móveis.",
-                  "Chegue à sala antes do sinal."
-                ][i]
-              }
-            </p>
-            <button
-              className="primary"
-              disabled={progress.unlocked < i + 1}
-              onClick={() => start(i + 1)}
+        {levels.map((level, index) => {
+          const locked = progress.unlocked < index + 1;
+          return (
+            <article
+              key={index}
+              className={`panel stage ${locked ? "locked" : ""}`}
             >
-              {progress.unlocked < i + 1 ? "Bloqueada" : "Jogar fase"}
-            </button>
-          </article>
-        ))}
+              <small>FASE {index + 1}</small>
+              {locked ? (
+                <div className="mystery">?</div>
+              ) : (
+                <img src={scenery(index + 1)} alt="" />
+              )}
+              <h2>{locked ? "???" : level.name}</h2>
+              {!locked && progress.best[index + 1] && (
+                <p>Recorde: {progress.best[index + 1].score}</p>
+              )}
+              <button
+                className="primary"
+                disabled={locked}
+                onClick={() => start(index + 1)}
+              >
+                {locked ? "🔒 Bloqueada" : "Jogar fase"}
+              </button>
+            </article>
+          );
+        })}
       </div>
       {button("Voltar", "home")}
     </section>

@@ -13,6 +13,7 @@ export default function ProfilePage({
     <PagePanel title="Perfil" button={button}>
       {
         <>
+          <button onClick={() => go("characters")}>Trocar personagem</button>
           <h2>{user?.displayName || "Visitante"}</h2>
           <p>
             Partidas:

@@ -1,11 +1,55 @@
 import { drawBackground } from "../factories/drawBackground";
 import { createTextures } from "../factories/createTextures";
+import { gameImage } from "../factories/gameImages";
 import Phaser from "phaser";
 import { levels } from "../levels";
-export function createCampusScene(level, controls, finish, tone) {
+export function createCampusScene(
+  level,
+  controls,
+  finish,
+  tone,
+  character = 0
+) {
   const l = levels[level - 1];
   class Scene extends Phaser.Scene {
+    preload() {
+      this.load.on("loaderror", (file) => {
+        console.error(
+          "Campus Run: erro ao carregar recurso",
+          file.key,
+          file.src
+        );
+      });
+      this.load.image("environment", gameImage(`level-${level}`));
+      for (let frame = 0; frame < 5; frame++) {
+        this.load.image(
+          `student-${frame}`,
+          gameImage(`hero-${character}-${frame}`)
+        );
+      }
+    }
+
     create() {
+      try {
+        this.buildLevel();
+      } catch (error) {
+        console.error("Campus Run: falha ao iniciar a fase", error);
+        this.add
+          .text(480, 270, `Erro ao iniciar a fase:\n${error.message}`, {
+            fontSize: "20px",
+            color: "#ffffff",
+            align: "center",
+            wordWrap: { width: 850 }
+          })
+          .setOrigin(0.5)
+          .setScrollFactor(0)
+          .setDepth(100);
+        this.over = true;
+      }
+    }
+
+    buildLevel() {
+      this.moving = null;
       this.life = 3;
       this.elapsed = 0;
       this.score = 0;
@@ -30,9 +74,10 @@ export function createCampusScene(level, controls, finish, tone) {
         this.solids.add(p);
       }
       this.player = this.physics.add
-        .sprite(80, 410, "hero")
+        .sprite(80, 410, "student-0")
+        .setScale(0.8)
         .setCollideWorldBounds(true);
-      this.player.body.setSize(25, 45);
+      this.player.body.setSize(42, 68).setOffset(11, 7);
       this.physics.add.collider(this.player, this.solids);
       if (l.moving) {
         const p = this.add.rectangle(1510, 350, 110, 16, 0xe8b84b);
@@ -57,7 +102,13 @@ export function createCampusScene(level, controls, finish, tone) {
         tone(660);
       });
       const hazards = this.physics.add.staticGroup();
-      l.hazards.forEach((x) => hazards.create(x, 453, "cone"));
+      l.hazards.forEach((x) =>
+        hazards.create(
+          x,
+          453,
+          level === 1 ? "cone" : level === 2 ? "stack" : "bag"
+        )
+      );
       this.physics.add.overlap(this.player, hazards, () => {
         if (this.time.now - this.lastHit < 1100) return;
         this.lastHit = this.time.now;
@@ -93,6 +144,18 @@ export function createCampusScene(level, controls, finish, tone) {
         })
         .setScrollFactor(0)
         .setDepth(10);
+      this.progressBar = this.add.graphics().setScrollFactor(0).setDepth(11);
+      this.pauseLabel = this.add
+        .text(480, 270, "PAUSADO\nEsc para continuar · R para reiniciar", {
+          fontSize: "24px",
+          align: "center",
+          backgroundColor: "#17382c",
+          padding: { x: 24, y: 20 }
+        })
+        .setOrigin(0.5)
+        .setScrollFactor(0)
+        .setDepth(20)
+        .setVisible(false);
       this.help = this.add
         .text(18, 65, "A / D ou setas • Espaço para saltar", {
           fontSize: "15px",
@@ -138,7 +201,7 @@ export function createCampusScene(level, controls, finish, tone) {
       });
     }
     update() {
-      if (this.over) return;
+      if (this.over || !this.keys || !this.player) return;
       const k = this.keys,
         c = controls.current;
       if (Phaser.Input.Keyboard.JustDown(k.ESC) || c.pause) {
@@ -154,14 +217,34 @@ export function createCampusScene(level, controls, finish, tone) {
       this.hud.setText(
         `${this.pausedGame ? "PAUSADO  |  " : ""}VIDAS ${"♥".repeat(Math.max(0, this.life))}   TEMPO ${this.left}s   PONTOS ${this.score}`
       );
+      this.pauseLabel.setVisible(this.pausedGame);
+      this.progressBar.clear();
+      this.progressBar.fillStyle(0x17382c);
+      this.progressBar.fillRoundedRect(690, 20, 250, 14, 7);
+      this.progressBar.fillStyle(0xf5d16e);
+      this.progressBar.fillRoundedRect(
+        690,
+        20,
+        Math.max(14, (250 * this.player.x) / l.length),
+        14,
+        7
+      );
       if (this.pausedGame) return;
       const left = k.A.isDown || k.LEFT.isDown || c.left,
         right = k.D.isDown || k.RIGHT.isDown || c.right;
       this.player.setVelocityX(left ? -245 : right ? 245 : 0);
       if (left || right) this.player.setFlipX(!!left);
+      const grounded =
+        this.player.body.blocked.down || this.player.body.touching.down;
+      const frame = !grounded
+        ? 2
+        : left || right
+          ? (Math.floor(this.time.now / 100) % 4) + 1
+          : 0;
+      this.player.setTexture(`student-${frame}`);
       if (
         (k.W.isDown || k.UP.isDown || k.SPACE.isDown || c.jump) &&
-        this.player.body.blocked.down
+        (this.player.body.blocked.down || this.player.body.touching.down)
       ) {
         this.player.setVelocityY(-465);
         tone(330, 0.07);

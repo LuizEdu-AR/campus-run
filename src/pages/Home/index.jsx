@@ -1,37 +1,32 @@
 import React from "react";
 import * as f from "../../services/firebase";
-export default function HomePage({ go, button, action }) {
+import { portrait, scenery } from "../../game/characters";
+
+export default function HomePage({ go, button, action, progress }) {
   return (
-    <section className="hero">
-      <div className="heroart">
-        <div className="sun" />
-        <div className="building">
-          ▥ ▥ ▥
-          <br />▥ ▥ ▥
-          <br />▥ ▥ ▥
-        </div>
-        <div className="road" />
-      </div>
+    <section className="hero" style={{ backgroundImage: `url(${scenery(1)})` }}>
+      <img
+        className="menu-student"
+        src={portrait(progress.character ?? 0)}
+        alt="Estudante"
+      />
       <div className="herotext">
-        <small>UMA AVENTURA UNIVERSITÁRIA</small>
-        <h1>
-          Não perca
-          <br />a próxima aula.
+        <h1 className="game-logo">
+          CAMPUS<span>RUN!</span>
         </h1>
-        <p>Corra pelo campus, salte obstáculos e chegue a tempo.</p>
+        <p>Não perca a próxima aula!</p>
         <button className="primary" onClick={() => go("levels")}>
           ▶ Jogar agora
         </button>
         <nav>
           {button("História", "story")}
           {button("Pontuações", "ranking")}
+          {button("Personagens", "characters")}
           {button("Configurações", "settings")}
           {button("Perfil", "profile")}
-          {button("Sobre", "about")}
           {button("Controles", "help")}
-          {f.enabled && (
-            <button onClick={() => action(() => f.logout())}>Sair</button>
-          )}
+          {button("Sobre", "about")}
+          {f.enabled && <button onClick={() => action(f.logout)}>Sair</button>}
         </nav>
       </div>
     </section>

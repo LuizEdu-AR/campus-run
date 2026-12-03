@@ -51,4 +51,20 @@ export function createTextures() {
     a.fillStyle(0x663e32);
     a.fillRect(0, 30, 32, 4);
   });
+  tex("stack", 36, 34, (a) => {
+    for (let i = 0; i < 3; i++) {
+      a.fillStyle([0xc95b51, 0x4b86aa, 0xe5ac45][i]);
+      a.fillRoundedRect(2 + i * 2, 23 - i * 10, 32 - i * 3, 10, 2);
+      a.fillStyle(0xffebca);
+      a.fillRect(7 + i * 2, 26 - i * 10, 21 - i * 3, 4);
+    }
+  });
+  tex("bag", 36, 34, (a) => {
+    a.fillStyle(0x344f73);
+    a.fillRoundedRect(4, 5, 28, 28, 8);
+    a.fillStyle(0xe9a64c);
+    a.fillRoundedRect(9, 18, 18, 11, 4);
+    a.lineStyle(3, 0x344f73);
+    a.strokeRoundedRect(13, 1, 10, 9, 3);
+  });
 }

@@ -3,7 +3,10 @@ import * as f from "../services/firebase";
 import { read, write } from "../utils/storage";
 export default function useCampusRun() {
   const [user, setUser] = useState(null);
-  const [page, setPage] = useState(f.enabled ? "auth" : "home");
+  const [page, setPage] = useState(() => {
+    if (f.enabled) return "auth";
+    return read("cr-progress", {}).character == null ? "characters" : "home";
+  });
   const [mode, setMode] = useState("login");
   const [progress, setProgress] = useState(() =>
     read("cr-progress", f.empty())
@@ -21,9 +24,11 @@ export default function useCampusRun() {
       f.watch((u) => {
         setUser(u);
         if (u) {
-          setPage("home");
           f.load(u.uid)
-            .then(setProgress)
+            .then((data) => {
+              setProgress(data);
+              setPage(data.character == null ? "characters" : "home");
+            })
             .catch((e) => setError(e.message));
         } else setPage("auth");
       }),
@@ -51,7 +56,17 @@ export default function useCampusRun() {
       setBusy(false);
     }
   }
+  async function chooseCharacter(id) {
+    await action(async () => {
+      if (user) await f.saveCharacter(user.uid, id);
+      const next = { ...progress, character: id };
+      setProgress(next);
+      if (!user) write("cr-progress", next);
+      go("home");
+    });
+  }
   function start(n) {
+    if (n > progress.unlocked) return;
     setLevel(n);
     setResult(null);
     go("game");
@@ -90,6 +105,7 @@ export default function useCampusRun() {
     go,
     action,
     start,
-    finish
+    finish,
+    chooseCharacter
   };
 }

@@ -7,22 +7,20 @@ export default function GameplayPage({
   level,
   go,
   finish,
-  settings
+  settings,
+  progress
 }) {
   return (
-    <section>
+    <section className="gameplay">
       <div className="bar">
-        <h2>
-          {levels[level - 1].name}
-        </h2>
+        <h2>{levels[level - 1].name}</h2>
 
-        <button onClick={() => go("levels")}>
-          Sair da fase
-        </button>
+        <button onClick={() => go("levels")}>Sair da fase</button>
       </div>
 
       <Game
         level={level}
+        character={progress.character ?? 0}
         onFinish={finish}
         {...settings}
       />

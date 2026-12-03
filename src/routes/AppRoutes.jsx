@@ -10,7 +10,10 @@ import Help from "../pages/Help";
 import Settings from "../pages/Settings";
 import Profile from "../pages/Profile";
 import Leaderboard from "../pages/Leaderboard";
+import Characters from "../pages/Characters";
+
 const pages = {
+  characters: Characters,
   auth: Auth,
   home: Home,
   game: Gameplay,

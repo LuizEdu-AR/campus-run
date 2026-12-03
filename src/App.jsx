@@ -8,15 +8,16 @@ export default function App() {
     <button onClick={() => state.go(page)}>{label}</button>
   );
   return (
-    <main>
-      <Header user={state.user} go={state.go} />
+    <main className={`screen screen-${state.page}`}>
+      {!["home", "game", "characters"].includes(state.page) && (
+        <Header user={state.user} go={state.go} />
+      )}
       {state.error && (
         <div role="alert" className="error">
           {state.error}
         </div>
       )}
       <AppRoutes {...state} button={button} />
-      <footer>UFERSA · MULTIMÍDIA · 2026</footer>
     </main>
   );
 }
