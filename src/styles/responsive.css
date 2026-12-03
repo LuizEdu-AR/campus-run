@@ -1,0 +1,30 @@
+@media(max-width:600px) {
+main {
+padding:14px;
+}
+
+.herotext {
+padding:24px;
+background:#18382bdd;
+}
+
+.heroart {
+inset:0;
+}
+
+.hero {
+min-height:480px;
+}
+
+.bar h2 {
+font-size:16px;
+}
+
+.touch button {
+padding:10px;
+}
+
+}
+
+
+

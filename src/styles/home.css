@@ -1,0 +1,63 @@
+.hero {
+min-height:540px;
+position:relative;
+overflow:hidden;
+border:1px solid #426453;
+border-radius:22px;
+background:#18382b;
+display:flex;
+align-items:center;
+}
+
+.herotext {
+position:relative;
+z-index:2;
+padding:48px;
+max-width:620px;
+background:linear-gradient(90deg,#18382b 55%,transparent);
+}
+
+nav {
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin-top:24px;
+}
+
+.heroart {
+position:absolute;
+inset:0 0 0 40%;
+background:linear-gradient(#709e87,#d5d4a1);
+}
+
+.sun {
+position:absolute;
+width:120px;
+height:120px;
+border-radius:50%;
+background:#f9dfa1;
+right:15%;
+top:12%;
+}
+
+.building {
+position:absolute;
+bottom:20%;
+right:5%;
+background:#557866;
+border:12px solid #38594a;
+color:#c7e3c7;
+font-size:70px;
+line-height:1.1;
+padding:18px;
+box-shadow:-18px 18px #375c4c;
+}
+
+.road {
+position:absolute;
+bottom:0;
+height:20%;
+width:100%;
+background:repeating-linear-gradient(90deg,#425b4e 0 45px,#526b5e 45px 48px);
+}
+

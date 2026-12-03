@@ -1,0 +1,22 @@
+.error {
+background:#6b302c;
+padding:12px;
+border-radius:8px;
+margin-bottom:16px;
+overflow-wrap:anywhere;
+}
+
+footer {
+text-align:center;
+margin:32px 0 12px;
+}
+
+.content {
+max-width:760px;
+margin:auto;
+}
+
+.content button {
+margin:8px 8px 0 0;
+}
+
