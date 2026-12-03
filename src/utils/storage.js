@@ -1,8 +1,7 @@
 export const read = (k, d) => {
   try {
     return JSON.parse(localStorage.getItem(k)) ?? d;
-  }
-  catch {
+  } catch {
     return d;
   }
 };

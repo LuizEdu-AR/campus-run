@@ -1,8 +1,8 @@
-import React, { useEffect, useRef } from 'react';
-import { createAudio } from '../../game/systems/audio';
-import { createCampusScene } from '../../game/scenes/CampusScene';
-import { createGame } from '../../game/config/createGame';
-import TouchControls from './TouchControls';
+import React, { useEffect, useRef } from "react";
+import { createAudio } from "../../game/systems/audio";
+import { createCampusScene } from "../../game/scenes/CampusScene";
+import { createGame } from "../../game/config/createGame";
+import TouchControls from "./TouchControls";
 export default function Game({ level, onFinish, volume, music }) {
   const host = useRef(null),
     game = useRef(null),
@@ -20,8 +20,10 @@ export default function Game({ level, onFinish, volume, music }) {
       sound.dispose();
     };
   }, [level]);
-  return <>
-    <div className="canvas" ref={host} />
-    <TouchControls controls={controls} />
-  </>;
+  return (
+    <>
+      <div className="canvas" ref={host} />
+      <TouchControls controls={controls} />
+    </>
+  );
 }
